@@ -1,0 +1,32 @@
+* {box-sizing:border-box}
+:root {color-scheme:dark; font:16px/1.45 system-ui; background:#090c11; color:#f6f9ff}
+body {margin:auto; max-width:560px; padding: max(20px,env(safe-area-inset-top)) 14px max(36px,env(safe-area-inset-bottom))}
+header,li,label,#days {display:flex; align-items:center; justify-content:space-between; gap:10px}
+header {padding:6px 5px 20px; font-size:21px; font-style:italic; letter-spacing:-1px}
+b,small,summary {color:#58b7ff}
+small {font:700 12px system-ui; text-transform:uppercase; letter-spacing:1px}
+section {padding:20px; margin-bottom:14px; border:1px solid #29313e; background:#151a22; border-radius:22px}
+section:first-child {background:linear-gradient(145deg,#132b47,#151a22 48%)}
+h1,h2 {line-height:1.08; letter-spacing:-.04em; margin:9px 0 16px}
+h1 {font-size:clamp(28px,8vw,40px)}
+h2 {font-size:23px}
+p {color:#bbc6d6; font-size:15px}
+p:empty {display:none}
+progress {accent-color:#199eff;width:100%;height:9px}
+#days {margin:14px 0; gap:4px}
+#days span {flex:1; text-align:center; font-size:12px; padding:8px 0; background:#222d3b; border-radius:10px}
+#days [aria-current] {background:#0073ce; color:white}
+ol,ul {padding:0}
+li,label,summary {padding:13px 0;border-bottom:1px solid #303846}
+label {justify-content:flex-start}
+input {font:inherit; accent-color:#239fff}
+input[type=checkbox] {width:23px; height:23px; flex:none}
+input[type=number] {margin-left:auto; width:42%; background:#090e15; border:1px solid #414958; padding:11px; border-radius:10px}
+button,a {display:block; text-align:center; text-decoration:none; padding:15px 9px; font:700 17px system-ui; border:0; border-radius:14px; margin-top:12px; width:100%; background:#279fff; color:#031224; touch-action:manipulation}
+button:disabled,.secondary {background:#303b4b; color:#d5dfea}
+#error,#reason,#feedback {color:#ffce86}
+#session {text-align:center; outline:none}
+canvas {width:100%; max-height:32vh; object-fit:contain; background:#0b111b; border-radius:16px}
+#clock {font:800 clamp(60px,19vw,100px)/1 system-ui; font-variant-numeric:tabular-nums; letter-spacing:-.06em}
+#scores {display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
+[hidden] {display:none!important}
