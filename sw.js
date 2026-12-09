@@ -1,12 +1,12 @@
-const version = 'bodycoach-v3';
+const version = 'bodycoach-v4';
 const scopeUrl = path => new URL(path, self.registration.scope).href;
-const shell = ['./','index.html','app.mjs','plan.mjs','motion.mjs','style.css',
+const shell = ['./','index.html','app.mjs','plan.mjs','motion.mjs','coach.webp','style.css',
   'manifest.json','icon-192.png','icon-512.png'].map(scopeUrl);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(shell)));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(Promise.all(['bodycoach-v1','bodycoach-v2'].map(key => caches.delete(key)))
+  event.waitUntil(Promise.all(['bodycoach-v1','bodycoach-v2','bodycoach-v3'].map(key => caches.delete(key)))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {

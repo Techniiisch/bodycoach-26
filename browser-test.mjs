@@ -7,7 +7,7 @@ import {chromium} from './.test-tools/node_modules/playwright/index.mjs';
 const server = createServer(async (req,res) => {
   const name = req.url === '/' ? 'index.html' : req.url.slice(1);
   const type = {'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html',
-    '.png':'image/png','.json':'application/json','.css':'text/css'}[extname(name)];
+    '.webp':'image/webp','.png':'image/png','.json':'application/json','.css':'text/css'}[extname(name)];
   if (!type || !/^[a-z0-9.-]+$/.test(name)) return res.writeHead(404).end();
   res.setHeader('content-type',type);
   try { res.end(await readFile(name)); } catch { res.writeHead(404).end(); }
@@ -85,6 +85,23 @@ try {
   await page.context().setOffline(true);
   await page.reload();
   assert.match(await value('stats'),/1 Einheit/);
+  await page.evaluate(async () => {
+    const {draw} = await import('./motion.mjs');
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 320;
+    const asset = new Image();
+    asset.src = './coach.webp';
+    await asset.decode();
+    if (asset.naturalWidth !== 1280) throw Error('Trainerbild fehlt');
+    for (const move of ['push','heel','roll','walk']) {
+      const poses = new Set();
+      for (let step=0;step<40;step++) {
+        draw(canvas,move,step/10);
+        poses.add(canvas.toDataURL());
+      }
+      if (poses.size < (move === 'walk' ? 7 : 4)) throw Error(move);
+    }
+  });
   await click('start');
   await page.evaluate(()=>{
     Object.defineProperty(document,'hidden',{value:true,configurable:true});
