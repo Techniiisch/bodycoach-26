@@ -1,1 +1,20 @@
-const C='bodycoach-v2';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon.svg'])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('bodycoach-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(fetch(e.request).then(r=>{if(r.ok){let copy=r.clone();caches.open(C).then(c=>c.put(e.request,copy)).catch(()=>{})}return r}).catch(async()=>await caches.match(e.request)||(e.request.mode==='navigate'?await caches.match('./index.html'):Response.error())||Response.error()))});
+const version = 'bodycoach-v3';
+const scopeUrl = path => new URL(path, self.registration.scope).href;
+const shell = ['./','index.html','app.mjs','plan.mjs','motion.mjs','style.css',
+  'manifest.json','icon-192.png','icon-512.png'].map(scopeUrl);
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(version).then(cache => cache.addAll(shell)));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(Promise.all(['bodycoach-v1','bodycoach-v2'].map(key => caches.delete(key)))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (request.mode === 'navigate') url.search = '';
+  if (!shell.includes(url.href)) return;
+  event.respondWith(caches.open(version).then(async cache =>
+    (await cache.match(url.href)) || fetch(request)));
+});
