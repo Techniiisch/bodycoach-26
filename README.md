@@ -1,1 +1,2 @@
-# bodycoach-26
+# BodyCoach 26
+Mobile PWA prototype for iPhone. No personal data in repository. Enable GitHub Pages from main / root. Speech recognition is optional and may use a browser vendor service; manual controls are available. iOS testing required. Current exercise illustrations are schematic placeholders, not validated technique demonstrations. No scheduled push notifications yet. Strength training requires medical clearance; stop on pain. Progression and exercise library need further testing before use as a complete training program.
