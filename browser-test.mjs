@@ -7,7 +7,7 @@ import {chromium} from './.test-tools/node_modules/playwright/index.mjs';
 const server = createServer(async (req,res) => {
   const name = req.url === '/' ? 'index.html' : req.url.slice(1);
   const type = {'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html',
-    '.webp':'image/webp','.png':'image/png','.json':'application/json','.css':'text/css'}[extname(name)];
+    '.mp4':'video/mp4','.mp3':'audio/mpeg','.png':'image/png','.json':'application/json','.css':'text/css'}[extname(name)];
   if (!type || !/^[a-z0-9.-]+$/.test(name)) return res.writeHead(404).end();
   res.setHeader('content-type',type);
   try { res.end(await readFile(name)); } catch { res.writeHead(404).end(); }
@@ -21,11 +21,12 @@ try {
   const url = 'http://127.0.0.1:' + server.address().port;
   page.setDefaultTimeout(4000);
   page.on('pageerror',error=>errors.push(String(error)));
-  page.on('request',req=>{if (!req.url().startsWith(url+'/')) errors.push(req.url());});
+  page.on('request',req=>{if (new URL(req.url()).origin !== url) errors.push(req.url());});
   await page.clock.install({time:new Date(2026,0,5,11)});
   await page.clock.pauseAt(new Date(2026,0,5,12));
   await page.addInitScript(()=>{
     window.prompts = [];
+    window.AudioContext = undefined;
     Object.defineProperty(window,'speechSynthesis',{value:{
       speak(s) { prompts.push(s.text); s.onend(); }, cancel() {}
     }});
@@ -48,6 +49,10 @@ try {
   await click('pain');
   await click('voice');
   await click('start');
+  assert.equal(await value('clock'),'0:03');
+  await jump(2000);
+  assert.equal(await value('clock'),'0:01');
+  await jump(1000);
   assert.equal(await value('clock'),'2:00');
   await jump(10000);
   await click('pause');
@@ -71,10 +76,15 @@ try {
   await page.evaluate(()=>endMic());
   assert.equal(await value('exercise'),'Schulterkreisen');
   assert(!await page.evaluate(()=>!!window.active));
+  assert.equal(await value('clock'),'0:03');
+  await jump(3000);
+  assert.equal(await value('clock'),'0:20');
   await jump(20000);
   await jump(60000);
   await click('next');
   await page.evaluate(()=>endMic());
+  await jump(3000);
+  assert.equal(await value('clock'),'2:00');
   await jump(120000);
   await page.evaluate(()=>{sayWord('elf'); sayWord('sieben'); sayWord('acht'); endMic();});
   assert.match(await value('stats'),/1 Einheit.*7.0/);
@@ -86,20 +96,20 @@ try {
   await page.reload();
   assert.match(await value('stats'),/1 Einheit/);
   await page.evaluate(async () => {
-    const {draw} = await import('./motion.mjs');
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 320;
-    const asset = new Image();
-    asset.src = './coach.webp';
-    await asset.decode();
-    if (asset.naturalWidth !== 1280) throw Error('Trainerbild fehlt');
+    const audio = new OfflineAudioContext(1,24000,24000);
+    const buffer = await audio.decodeAudioData(await (await fetch('./trainer.mp3')).arrayBuffer());
+    if (buffer.duration < 19.14) throw Error('Ansagen unvollständig');
     for (const move of ['push','heel','roll','walk']) {
-      const poses = new Set();
-      for (let step=0;step<40;step++) {
-        draw(canvas,move,step/10);
-        poses.add(canvas.toDataURL());
-      }
-      if (poses.size < (move === 'walk' ? 7 : 4)) throw Error(move);
+      const file = await (await fetch('./' + move + '.mp4')).blob();
+      if (file.size < 10000) throw Error(move);
+      const video = document.createElement('video');
+      if (!video.canPlayType('video/mp4; codecs="avc1.42E01E"')) continue;
+      video.src = URL.createObjectURL(file);
+      await new Promise((resolve,reject) => {
+        video.onloadeddata = resolve;
+        video.onerror = () => reject(Error(move));
+      });
+      if (video.duration < 2 || video.videoWidth !== 320) throw Error(move);
     }
   });
   await click('start');
@@ -109,7 +119,7 @@ try {
   });
   assert.equal(await value('pause'),'Fortsetzen');
   await jump(180000);
-  assert.equal(await value('clock'),'2:00');
+  assert.equal(await value('clock'),'0:03');
   await page.evaluate(()=>{
     delete document.hidden;
     document.dispatchEvent(new Event('visibilitychange'));
@@ -125,6 +135,21 @@ try {
   await page.reload();
   assert.match(await value('error'),/nicht lesbar/);
   assert.equal(await page.evaluate(()=>localStorage.getItem('bodycoach-v1')),'{"logs":"<img src=x>"}');
+  const real = await browser.newPage();
+  real.on('pageerror',error=>errors.push(String(error)));
+  await real.addInitScript(()=>{
+    window.clips = [];
+    const play = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function(...args) {
+      window.clips.push(args);
+      return play.apply(this,args);
+    };
+  });
+  await real.goto(url);
+  await real.click('#preview');
+  await real.waitForFunction(()=>window.clips.length === 1,null,{timeout:5000});
+  assert.equal(await real.evaluate(()=>window.clips[0][1]),16.307);
+  await real.close();
   assert.deepEqual(errors,[]);
   console.log('Touch, timers, voice, storage, offline and security checks passed');
 } finally {
