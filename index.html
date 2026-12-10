@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090c11">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="./style.css">
@@ -31,6 +31,7 @@
 <section>
 <h2>Sprache</h2>
 <label><input id="sound" type="checkbox" checked>Deutsche Ansagen</label>
+<button id="preview" class="secondary">Trainerstimme anhören</button>
 <label><input id="voice" type="checkbox">Sprachsteuerung erlauben</label>
 <p id="privacy">Nur für „Weiter“ und die Bewertung. Safari kann Ton extern verarbeiten. Alle Funktionen sind auch per Tippen verfügbar.</p>
 </section>
@@ -62,7 +63,7 @@
 <section hidden id="session" tabindex="-1">
 <small id="step"></small>
 <h1 id="exercise"></h1>
-<canvas id="figure" width="320" height="320" aria-label="Übung mit animiertem Trainer"></canvas>
+<video id="figure" width="320" height="320" muted loop playsinline aria-label="Übungsvideo"></video>
 <p id="hint"></p>
 <div id="clock"></div>
 <p id="status" role="status"></p>

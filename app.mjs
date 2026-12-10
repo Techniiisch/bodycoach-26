@@ -1,5 +1,5 @@
 import {moves, schedule, readData, score, calendar, reviewDate, dayNumber} from './plan.mjs';
-import {draw} from './motion.mjs';
+import {playLoop, stopLoop} from './motion.mjs';
 
 const $ = id => document.getElementById(id);
 const key = 'bodycoach-v1';
@@ -86,7 +86,7 @@ function refresh() {
   });
   message('plan','');
   for (const [move, length] of plan.items) row('plan',moves[move][0],time(length));
-  message('summary',plan.seconds ? time(plan.seconds) + ' Min. inkl. 60 s Pause je Wechsel, zzgl. Wartezeit · 2 × 2 m freie Fläche' + (plan.strength ? ' und stabile Wand' : '') : '');
+  message('summary',plan.seconds ? time(plan.seconds + 3 * plan.items.length) + ' Min. inkl. 3 s Vorlauf je Übung und 60 s Pause je Wechsel, zzgl. Wartezeit · 2 × 2 m freie Fläche' + (plan.strength ? ' und stabile Wand' : '') : '');
   $('start').disabled = !plan.items.length;
   message('reason', plan.items.length ? '' : pain ? 'Start gesperrt, weil Beschwerden angegeben sind. Heute nur schmerzfreie Alltagsbewegung.' :
     plan.title === 'Regeneration' ? 'Heute ist ein Ruhetag. Keine Trainingseinheit geplant.' : 'Programm beendet. Sieh dir deinen Fortschritt an.');
@@ -121,7 +121,27 @@ if (!Recognition) {
   message('privacy','Spracherkennung hier nicht verfügbar. Bitte Weiter und die Bewertung antippen.');
 }
 
-function speak(text, after) {
+const cues = {
+  walk: [0, 0.911], heel: [1.161, 0.825], roll: [2.235, 1.03], push: [3.516, 0.929],
+  rest: [4.695, 1.499], wait: [6.444, 3.717], remind: [10.411, 1.876],
+  rating: [12.537, 3.52], preview: [16.307, 2.839]
+};
+let context, decoded, source;
+function unlockVoice() {
+  try {
+    context ??= new AudioContext();
+    context.resume().catch(() => {});
+    decoded ??= fetch('./trainer.mp3').then(response => response.arrayBuffer())
+      .then(bytes => context.decodeAudioData(bytes)).catch(() => null);
+  } catch { /* Safari can fall back to speech synthesis. */ }
+}
+$('preview').onclick = () => {
+  cancelAudio();
+  unlockVoice();
+  speak('preview','So klingt dein Training. Wir beginnen in drei Sekunden.');
+};
+
+async function speak(cue, text, after) {
   const token = generation;
   let done = false;
   function complete() {
@@ -131,9 +151,26 @@ function speak(text, after) {
     if (after) after();
   }
   try {
-    if (!$('sound').checked || !window.speechSynthesis) return complete();
+    if (!$('sound').checked && cue !== 'preview') return complete();
+    const buffer = await decoded;
+    if (token !== generation) return;
+    if (buffer && context.state === 'running') {
+      const [offset,length] = cues[cue];
+      source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(context.destination);
+      source.onended = complete;
+      source.start(0,offset,length);
+      return;
+    }
+    if (!window.speechSynthesis) return complete();
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = 'de-DE';
+    speech.pitch = 0.87;
+    speech.rate = 0.95;
+    const male = window.speechSynthesis.getVoices?.().find(voice =>
+      /^de/i.test(voice.lang) && /markus|yannick|martin|stefan|hans/i.test(voice.name));
+    if (male) speech.voice = male;
     speech.onend = speech.onerror = complete;
     if (after) promptTimer = setTimeout(() => {
       try { window.speechSynthesis.cancel(); } catch {}
@@ -144,6 +181,11 @@ function speak(text, after) {
 }
 function cancelAudio() {
   generation++;
+  if (source) {
+    source.onended = null;
+    source.stop();
+    source = null;
+  }
   clearTimeout(promptTimer);
   clearTimeout(reminder);
   try { window.speechSynthesis?.cancel(); } catch {}
@@ -201,8 +243,9 @@ function transition(next) {
 function show(next) {
   phase = next;
   paused = false;
-  const timed = phase === 'exercise' || phase === 'rest';
-  $('figure').hidden = phase !== 'exercise';
+  const timed = ['prepare','exercise','rest'].includes(phase);
+  $('figure').hidden = !['prepare','exercise'].includes(phase);
+  if ($('figure').hidden) stopLoop($('figure'));
   $('clock').hidden = $('pause').hidden = !timed;
   $('next').hidden = phase !== 'wait';
   $('scores').hidden = phase !== 'rating';
@@ -214,22 +257,24 @@ function show(next) {
 }
 function timed(next) {
   show(next);
-  const exercise = next === 'exercise';
+  const exercise = next !== 'rest';
   const [move, duration] = plan.items[index];
   const title = exercise ? moves[move][0] : 'Pause';
   message('exercise',title);
   message('hint',exercise ? moves[move][1] : 'Danach · ' + moves[plan.items[index+1][0]][0]);
-  remaining = (exercise ? duration : 60)*1000;
+  remaining = (next === 'prepare' ? 3 : exercise ? duration : 60)*1000;
+  if (next === 'prepare') message('step','Bereit machen · Übung ' + (index+1) + ' / ' + plan.items.length);
   deadline = performance.now() + remaining;
   lastTick = remaining/1000;
   message('clock',time(lastTick));
-  if (exercise) draw($('figure'),move,0);
+  if (next === 'prepare') playLoop($('figure'),move);
   if (document.hidden) return pause();
-  speak(exercise ? title + '. ' + duration + ' Sekunden.' : 'Pause. 60 Sekunden.');
+  if (next === 'prepare') speak(move,title);
+  if (next === 'rest') speak('rest','Jetzt hast du eine Minute Pause.');
   frame = requestAnimationFrame(tick);
 }
 function tick() {
-  if (paused || !['exercise','rest'].includes(phase)) return;
+  if (paused || !['prepare','exercise','rest'].includes(phase)) return;
   const now = performance.now();
   remaining = Math.max(0,deadline-now);
   const seconds = Math.ceil(remaining/1000);
@@ -237,14 +282,12 @@ function tick() {
   lastTick = seconds;
   if (!remaining) {
     cancelAudio();
+    if (phase === 'prepare') return timed('exercise');
     if (phase === 'rest') return promptUser('wait');
     if (index === plan.items.length-1) return promptUser('rating');
     return timed('rest');
   }
-  if (phase === 'exercise') {
-    const [move,duration] = plan.items[index];
-    draw($('figure'),move,duration-remaining/1000);
-  }
+
   frame = requestAnimationFrame(tick);
 }
 function promptUser(next) {
@@ -252,22 +295,24 @@ function promptUser(next) {
   const wait = next === 'wait';
   message('exercise',wait ? 'Bereit?' : 'Wie anstrengend war es?');
   message('hint',wait ? 'Weiter sagen oder antippen' : '1 = sehr leicht · 10 = maximal');
-  speak(wait ? 'Pause vorbei. Sage Weiter, wenn du bereit bist.' : 'Bewerte die Anstrengung von eins bis zehn.',listen);
+  speak(wait ? 'wait' : 'rating',wait ? 'Pause vorbei. Sage Weiter, wenn du bereit bist.' : 'Bewerte die Anstrengung von eins bis zehn.',listen);
   if (wait) reminder = setTimeout(() => {
     if (phase !== 'wait' || document.hidden || pending) return;
-    if (!recording) speak('Sage Weiter, wenn du bereit bist.',listen);
+    if (!recording) speak('remind','Sage Weiter, wenn du bereit bist.',listen);
     else message('hint','Bereit für die nächste Übung? Sage Weiter oder tippe.');
   },60000);
 }
 function pause() {
-  if (!['exercise','rest'].includes(phase)) return;
+  if (!['prepare','exercise','rest'].includes(phase)) return;
   if (!paused) {
     remaining = Math.max(0, deadline-performance.now());
     paused = true;
+    stopLoop($('figure'));
     cancelAnimationFrame(frame);
     cancelAudio();
   } else {
     paused = false;
+    if (phase !== 'rest') playLoop($('figure'),plan.items[index][0]);
     deadline = performance.now()+remaining;
     frame = requestAnimationFrame(tick);
   }
@@ -275,9 +320,10 @@ function pause() {
 }
 function advance() {
   if (phase !== 'wait') return;
-  transition(() => { index++; timed('exercise'); });
+  transition(() => { index++; timed('prepare'); });
 }
 function home() {
+  stopLoop($('figure'));
   cancelAnimationFrame(frame);
   phase = 'home';
   $('home').hidden = false;
@@ -300,10 +346,12 @@ $('start').onclick = () => {
   if (phase !== 'home') return;
   refresh();
   if (!plan.items.length) return;
+  cancelAudio();
+  if ($('sound').checked) unlockVoice();
   index = 0;
   $('home').hidden = true;
   $('session').hidden = false;
-  timed('exercise');
+  timed('prepare');
   $('session').focus();
   window.scrollTo(0,0);
 };
@@ -322,7 +370,7 @@ for (let n=1; n<=10; n++) {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    if (!paused && ['exercise','rest'].includes(phase)) pause();
+    if (!paused && ['prepare','exercise','rest'].includes(phase)) pause();
     cancelAudio();
     if (recording && !pending) stopMic(() => message('status','Mikrofon aus · bitte tippen'));
   } else if (phase === 'home') refresh();
