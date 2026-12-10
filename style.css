@@ -37,3 +37,8 @@ select {font:inherit;color:inherit;background:#182638;border:1px solid #53667c;p
 #demo {margin-top:14px}
 #morning,#library {scroll-margin-top:12px}
 
+#library label {flex-wrap:wrap}
+#moveSelect {width:100%;min-width:0}
+
+a.source {width:auto;display:inline;color:#68bfff;background:none;padding:0;font:inherit;text-decoration:underline}
+

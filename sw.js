@@ -1,12 +1,12 @@
-const version = 'bodycoach-v6';
+const version = 'bodycoach-v7';
 const scopeUrl = path => new URL(path, self.registration.scope).href;
-const shell = ['./','index.html','app.mjs','plan.mjs','motion.mjs','trainer.mp3','push.mp4','heel.mp4','roll.mp4','walk.mp4','neck.mp4','raise.mp4','curl.mp4','open.mp4','bend.mp4','squat.mp4','style.css',
+const shell = ['./','index.html','app.mjs','plan.mjs','motion.mjs','trainer.mp3','squat.mp4','press.mp4','lunge.mp4','bridge.mp4','plank.mp4','side.mp4','heel.mp4','circle.mp4','hips.mp4','twist.mp4','hug.mp4','quad.mp4','style.css',
   'manifest.json','icon-192.png','icon-512.png'].map(scopeUrl);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(shell)));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(Promise.all(['bodycoach-v1','bodycoach-v2','bodycoach-v3','bodycoach-v4','bodycoach-v5'].map(key => caches.delete(key)))
+  event.waitUntil(Promise.all(['bodycoach-v1','bodycoach-v2','bodycoach-v3','bodycoach-v4','bodycoach-v5','bodycoach-v6'].map(key => caches.delete(key)))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {

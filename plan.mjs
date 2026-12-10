@@ -1,17 +1,67 @@
 export const moves = {
-  neck: ['Kopf sanft drehen', 'Aufrecht stehen, Schultern locker lassen. Den Kopf langsam und nur so weit angenehm zu jeder Seite drehen.'],
-  raise: ['Arme seitlich heben', 'Arme locker seitlich bis höchstens Schulterhöhe heben und langsam senken.'],
-  curl: ['Ellenbogen beugen', 'Oberarme am Körper lassen. Unterarme langsam heben und wieder senken.'],
-  open: ['Brust öffnen', 'Arme vor der Brust halten, langsam seitlich öffnen und wieder nach vorn führen.'],
-  bend: ['Seitneigung', 'Hüftbreit stehen. Eine Hand am Oberschenkel abwärts führen und über die Mitte zur anderen Seite wechseln.'],
-  squat: ['Kleine Kniebeuge', 'Hüftbreit stehen. Beide Knie leicht beugen, Hüfte nach hinten führen und kontrolliert aufrichten. Fersen am Boden lassen.'],
-  walk: ['Gehen am Platz', 'Aufrecht stehen, die Füße abwechselnd leicht anheben und leise absetzen. Arme locker mitschwingen.'],
-  heel: ['Fersenheben', 'Füße hüftbreit, Hände zur Balance an die Wand. Beide Fersen langsam heben und kontrolliert senken.'],
-  push: ['Wandliegestütz', 'Hände auf Schulterhöhe an die Wand. Körper gerade halten, Ellenbogen beugen und langsam zurückdrücken.'],
-  roll: ['Schulterkreisen', 'Arme locker hängen lassen. Schultern langsam nach oben, hinten und unten kreisen lassen.']
+  "squat": [
+    "Kniebeuge",
+    "Füße etwa schulterbreit. Hüfte nach hinten und unten führen, Knie in Fußrichtung bewegen und kontrolliert aufstehen.",
+    "Beine und Gesäß"
+  ],
+  "press": [
+    "Liegestütz",
+    "Hände etwas weiter als schulterbreit. Körper gerade halten, als Einheit absenken und hochdrücken. Bei Bedarf die Knie absetzen.",
+    "Brust, Trizeps und Schultern"
+  ],
+  "lunge": [
+    "Ausfallschritte",
+    "Mit einem Schritt nach vorn beide Knie beugen. Vorderen Fuß ganz aufsetzen. Aufrichten und Seiten wechseln. Für mehrere Schritte Platz schaffen.",
+    "Oberschenkel und Gesäß"
+  ],
+  "bridge": [
+    "Gesäßbrücke",
+    "In Rückenlage die Füße aufstellen. Becken anheben, bis Schultern, Hüfte und Knie eine Linie bilden. Langsam ablegen. Das Video zeigt zusätzlich eine Variante mit Beinheben. Für den Einstieg beide Füße am Boden lassen.",
+    "Gesäß und hintere Oberschenkel"
+  ],
+  "plank": [
+    "Unterarmstütz",
+    "Ellenbogen unter den Schultern abstützen. Bauch anspannen, ruhig atmen und den Körper gerade halten. Bei Bedarf die Knie absetzen.",
+    "Rumpf"
+  ],
+  "side": [
+    "Seitstütz",
+    "Seitlich auf dem Unterarm abstützen, Hüfte anheben und ruhig atmen. Nach der halben Zeit die Seite wechseln. Leichter mit angewinkelten Knien.",
+    "Seitlicher Rumpf"
+  ],
+  "heel": [
+    "Fersen- und Zehenheben",
+    "Im Stand abwechselnd die Fersen und die Vorfüße heben. Die Bewegung klein halten und das Gleichgewicht sichern.",
+    "Unterschenkel"
+  ],
+  "circle": [
+    "Armkreisen",
+    "Arme seitlich anheben und kleine kontrollierte Kreise beschreiben. Nur im angenehmen Bewegungsbereich kreisen.",
+    "Schultern"
+  ],
+  "hips": [
+    "Beckenkreisen",
+    "Hände an die Hüften legen und mit dem Rumpf kleine, langsame Kreise zeichnen. Nach der halben Zeit die Richtung wechseln.",
+    "Hüfte und Rumpf"
+  ],
+  "twist": [
+    "Rumpfdrehung",
+    "Im Stand den Oberkörper kontrolliert von einer Seite zur anderen drehen. Nur so weit gehen, wie es angenehm ist.",
+    "Brustwirbelsäule"
+  ],
+  "hug": [
+    "Knie zur Brust",
+    "Beim Gehen ein Knie anheben und kurz mit den Händen umfassen. Absetzen und die Seite wechseln.",
+    "Hüfte und Gleichgewicht"
+  ],
+  "quad": [
+    "Oberschenkelvorderseite dehnen",
+    "Eine Ferse zum Gesäß führen, Fuß sanft fassen und aufrecht bleiben. Loslassen, einen Schritt machen und die Seite wechseln.",
+    "Vordere Oberschenkel"
+  ]
 };
 
-export const morningMoves = ['roll','neck','open','bend','raise'];
+export const morningMoves = ['circle','hips','twist','hug','quad'];
 export function programDate(start,offset) {
   const date = new Date(start);
   date.setHours(12,0,0,0);
@@ -44,14 +94,24 @@ export function schedule(data, now, cleared, pain) {
   const last = data.logs.slice().reverse().find(log => log.strength === strength);
   const change = !last ? 0 : last.rating >= 8 ? -3 : last.rating <= 4 ? 2 : 0;
   const level = Math.max(15, Math.min(40, 20 + week, (last?.level || 20) + change));
-  const rotation = (Math.max(0,elapsed) + week - 1) % 6;
-  const lightMove = ['roll','raise','curl','open','bend','neck'][rotation];
-  const strengthMove = day === 3 ? 'squat' : 'push';
-  const items = strength
-    ? [['walk', 90], [strengthMove, level], ['heel', level], ['walk', 60]]
-    : [['walk', 6 * level], [lightMove, level], ['walk', 6 * level]];
+  const rotation = (Math.max(0,elapsed) + week - 1) % morningMoves.length;
+  const strengthDays = {
+    1: ['squat','press','bridge','plank'],
+    3: ['lunge','press','bridge','side'],
+    5: ['squat','press','lunge','plank']
+  };
+  const strengthHistory = data.logs.filter(entry => entry.strength);
+  const rounds = strength && week >= 3 && strengthHistory.length >= 4 &&
+    strengthHistory.slice(-2).every(entry => entry.rating <= 7) ? 2 : 1;
+  let items;
+  if (strength) {
+    const circuit = strengthDays[day].map(move => [move,level]);
+    items = [['circle',30], ...Array.from({length:rounds},()=>circuit).flat(), ['quad',30]];
+  } else {
+    items = [['heel',2*level],[morningMoves[rotation],level],['hug',2*level]];
+  }
   const seconds = items.reduce((sum, item) => sum + item[1], 60 * (items.length - 1));
-  return {week, strength, level, items, seconds, title: strength ? 'Krafttraining' : 'Leichte Bewegung'};
+  return {week, strength, rounds, level, items, seconds, title: strength ? 'Krafttraining' : 'Leichte Bewegung'};
 }
 
 export function readData(raw, now) {

@@ -47,19 +47,29 @@ try {
   assert(await page.isDisabled('#start'));
   assert.match(await value('reason'),/Beschwerden/);
   await click('pain');
+  await click('clear');
+  assert.match(await value('plan'),/Kniebeuge.*Liegestütz.*Gesäßbrücke.*Unterarmstütz/);
+  await click('start');
+  await jump(3000);
+  await jump(30000);
+  await jump(60000);
+  await click('next');
+  assert.equal(await value('exercise'),'Kniebeuge');
+  await click('stop');
+  await click('clear');
   await click('voice');
   await click('start');
   assert.equal(await value('clock'),'0:03');
   await jump(2000);
   assert.equal(await value('clock'),'0:01');
   await jump(1000);
-  assert.equal(await value('clock'),'2:00');
+  assert.equal(await value('clock'),'0:40');
   await jump(10000);
   await click('pause');
   await jump(200000);
-  assert.equal(await value('clock'),'1:50');
+  assert.equal(await value('clock'),'0:30');
   await click('pause');
-  await jump(110000);
+  await jump(30000);
   assert.equal(await value('clock'),'1:00');
   await jump(59000);
   assert.equal(await value('clock'),'0:01');
@@ -74,7 +84,7 @@ try {
   assert(await page.evaluate(()=>active.aborted));
   assert(await page.isVisible('#next'));
   await page.evaluate(()=>endMic());
-  assert.equal(await value('exercise'),'Schulterkreisen');
+  assert.equal(await value('exercise'),'Armkreisen');
   assert(!await page.evaluate(()=>!!window.active));
   assert.equal(await value('clock'),'0:03');
   await jump(3000);
@@ -84,8 +94,8 @@ try {
   await click('next');
   await page.evaluate(()=>endMic());
   await jump(3000);
-  assert.equal(await value('clock'),'2:00');
-  await jump(120000);
+  assert.equal(await value('clock'),'0:40');
+  await jump(40000);
   await page.evaluate(()=>{sayWord('elf'); sayWord('sieben'); sayWord('acht'); endMic();});
   assert.match(await value('stats'),/1 Einheit.*7.0/);
   await page.fill('#weight','78.5');
@@ -99,7 +109,7 @@ try {
     const audio = new OfflineAudioContext(1,24000,24000);
     const buffer = await audio.decodeAudioData(await (await fetch('./trainer.mp3')).arrayBuffer());
     if (buffer.duration < 19.14) throw Error('Ansagen unvollständig');
-    for (const move of ['push','heel','roll','walk','neck','raise','curl','open','bend','squat']) {
+    for (const move of ["squat","press","lunge","bridge","plank","side","heel","circle","hips","twist","hug","quad"]) {
       const file = await (await fetch('./' + move + '.mp4')).blob();
       if (file.size < 10000) throw Error(move);
       const video = document.createElement('video');
@@ -109,7 +119,7 @@ try {
         video.onloadeddata = resolve;
         video.onerror = () => reject(Error(move));
       });
-      if (video.duration < 2 || video.videoWidth !== 320) throw Error(move);
+      if (video.duration < 2 || video.videoWidth !== 512) throw Error(move);
     }
   });
   await click('start');
@@ -136,7 +146,7 @@ try {
   assert.match(await value('error'),/nicht lesbar/);
   assert.equal(await page.evaluate(()=>localStorage.getItem('bodycoach-v1')),'{"logs":"<img src=x>"}');
   await page.goto(url + '/#morgen');
-  assert.equal(await page.locator('#moveSelect option').count(),10);
+  assert.equal(await page.locator('#moveSelect option').count(),12);
   assert.equal(await page.locator('#previewWeek option').count(),26);
   for (let week=1;week<=26;week++) {
     await page.selectOption('#previewWeek',String(week));
@@ -144,7 +154,7 @@ try {
   }
   await page.locator('#weekPlan details').first().locator('summary').click();
   await page.locator('#weekPlan button').first().click();
-  assert.equal(await page.inputValue('#moveSelect'),'walk');
+  assert.equal(await page.inputValue('#moveSelect'),'heel');
   await click('voice');
   const before = await page.evaluate(()=>window.prompts.length);
   await click('morningStart');
@@ -171,7 +181,7 @@ try {
   await real.goto(url);
   await real.click('#preview');
   await real.waitForFunction(()=>window.clips.length === 1,null,{timeout:5000});
-  assert.equal(await real.evaluate(()=>window.clips[0][1]),16.1542);
+  assert.equal(await real.evaluate(()=>window.clips[0][1]),11.4096);
   await real.close();
   assert.deepEqual(errors,[]);
   console.log('Touch, timers, voice, storage, offline and security checks passed');

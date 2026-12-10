@@ -87,7 +87,7 @@ function refresh() {
   });
   message('plan','');
   for (const [move, length] of plan.items) row('plan',moves[move][0],time(length));
-  message('summary',plan.seconds ? time(plan.seconds + 3 * plan.items.length) + ' Min. inkl. 3 s Vorlauf je Übung und 60 s Pause je Wechsel, zzgl. Wartezeit · 2 × 2 m freie Fläche' + (plan.strength ? ' und stabile Wand' : '') : '');
+  message('summary',plan.seconds ? time(plan.seconds + 3 * plan.items.length) + ' Min. inkl. 3 s Vorlauf je Übung und 60 s Pause je Wechsel, zzgl. Wartezeit · freie Bodenfläche und einige Schritte Platz' + (plan.strength ? ' · ' + plan.rounds + (plan.rounds === 1 ? ' Kraftrunde' : ' Kraftrunden') + ' · Bodenfläche für Stützübungen' : '') : '');
   $('start').disabled = !plan.items.length;
   message('reason', plan.items.length ? '' : pain ? 'Start gesperrt, weil Beschwerden angegeben sind. Heute nur schmerzfreie Alltagsbewegung.' :
     plan.title === 'Regeneration' ? 'Heute ist ein Ruhetag. Keine Trainingseinheit geplant.' : 'Programm beendet. Sieh dir deinen Fortschritt an.');
@@ -126,65 +126,73 @@ if (!Recognition) {
 }
 
 const cues = {
-  "walk": [
-    0,
-    0.8985
-  ],
-  "heel": [
-    1.1485,
-    0.8106
-  ],
-  "roll": [
-    2.209,
-    1.0212
-  ],
-  "push": [
-    3.4803,
-    0.9165
-  ],
   "rest": [
-    4.6468,
-    1.4577
+    0,
+    1.4693
   ],
   "wait": [
-    6.3545,
-    3.6185
+    1.7193,
+    3.5299
   ],
   "remind": [
-    10.2229,
-    1.9309
+    5.4992,
+    1.7846
   ],
   "rating": [
-    12.4038,
-    3.5004
+    7.5338,
+    3.6258
   ],
   "preview": [
-    16.1542,
-    2.9334
-  ],
-  "neck": [
-    19.3376,
-    1.0379
-  ],
-  "raise": [
-    20.6255,
-    1.1569
-  ],
-  "curl": [
-    22.0324,
-    1.1389
-  ],
-  "open": [
-    23.4213,
-    0.9722
-  ],
-  "bend": [
-    24.6435,
-    0.8862
+    11.4096,
+    3.0045
   ],
   "squat": [
-    25.7797,
-    1.0872
+    14.6641,
+    0.884
+  ],
+  "press": [
+    15.7981,
+    0.7453
+  ],
+  "lunge": [
+    16.7934,
+    1.0083
+  ],
+  "bridge": [
+    18.0517,
+    0.7508
+  ],
+  "plank": [
+    19.0525,
+    1.0073
+  ],
+  "side": [
+    20.3098,
+    0.7385
+  ],
+  "heel": [
+    21.2982,
+    1.2923
+  ],
+  "circle": [
+    22.8405,
+    0.839
+  ],
+  "hips": [
+    23.9295,
+    0.8778
+  ],
+  "twist": [
+    25.0573,
+    0.8605
+  ],
+  "hug": [
+    26.1678,
+    0.9108
+  ],
+  "quad": [
+    27.3286,
+    1.6862
   ]
 };
 let context, decoded, source;
@@ -456,9 +464,24 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => {
   if (phase === 'home' && lastDay !== dayNumber(new Date())) refresh();
 },30000);
+const filmSources = {
+  "squat": "517502/body-weight-squat",
+  "press": "590723/follow-me-fitness-normal-base-push-up",
+  "lunge": "551862/walking-lunge",
+  "bridge": "757660/one-minute-glute-bridge-challenge",
+  "plank": "825280/forearm-plank",
+  "side": "640254/side-plank",
+  "heel": "551384/heel-toe-raises",
+  "circle": "551356/arm-circles",
+  "hips": "551844/trunk-circles",
+  "twist": "551848/trunk-twists",
+  "hug": "551850/walking-knee-hug",
+  "quad": "551863/walking-quad-stretch"
+};
 function demo(move) {
+  $('filmSource').href = 'https://www.dvidshub.net/video/' + filmSources[move];
   $('moveSelect').value = move;
-  message('demoHint',moves[move][1]);
+  message('demoHint',moves[move][2] + ' · ' + moves[move][1]);
   playLoop($('demo'),move);
 }
 function exerciseButton(move, duration) {
@@ -496,7 +519,15 @@ function renderWeek() {
     panel.append(details);
   }
 }
-for (const [id,[name]] of Object.entries(moves)) $('moveSelect').add(new Option(name,id));
+for (const [label, ids] of [
+  ['Kraft', ['squat','press','lunge','bridge','plank','side']],
+  ['Bewegung und Mobilität', ['heel','circle','hips','twist','hug','quad']]
+]) {
+  const group = document.createElement('optgroup');
+  group.label = label;
+  for (const id of ids) group.append(new Option(moves[id][0],id));
+  $('moveSelect').append(group);
+}
 for (let week=1;week<=26;week++) $('previewWeek').add(new Option('Woche '+week,week));
 $('previewWeek').value = schedule(data,new Date(),false,false).week;
 $('previewWeek').onchange = renderWeek;
@@ -506,6 +537,7 @@ for (const move of morningMoves) {
   item.append(exerciseButton(move,57));
   $('morningList').append(item);
 }
+$('filmSource').href = 'https://www.dvidshub.net/video/' + filmSources[$('moveSelect').value];
 message('demoHint',moves[$('moveSelect').value][1]);
 new IntersectionObserver(entries => {
   if (entries[0].isIntersecting && phase === 'home') demo($('moveSelect').value);
