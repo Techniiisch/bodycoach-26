@@ -8,9 +8,9 @@ In Safari öffnen, Teilen → Zum Home-Bildschirm wählen und die installierte A
 
 Der erste Aufruf startet 182 lokale Kalendertage. Montag, Mittwoch und Freitag sind Krafttage mit ausdrücklicher Freigabe, sonst leichte Bewegung. Dienstag und Samstag sind Bewegungstage. Donnerstag und Sonntag sind Ruhetage. Die Freigabe wird bei jedem Laden neu abgefragt. Bei Beschwerden entfällt die Einheit. Jede schmerzhafte Bewegung sofort abbrechen. Die App kann Schmerzen, Technik und medizinische Eignung nicht beurteilen.
 
-Der Katalog enthält zehn stumme H.264-Videos mit 30 Bildern pro Sekunde. Alle Bewegungen lassen sich über „Alle Übungen“ und aus der 26-Wochen-Vorschau öffnen. Die Schleifen wurden mit Bewegungsinterpolation aus KI-generierten Trainerposen erstellt. An Körperkonturen sind Interpolationsartefakte möglich. Wandliegestütz und Fersenheben nutzen eine stabile Wand. Bewegungshinweise orientieren sich an [NHS Strength exercises](https://www.nhs.uk/live-well/exercise/strength-exercises/). Eine fachliche Prüfung der Animationen und der Belastungsregel steht aus.
+Der Katalog enthält zwölf stumme, lokal gespeicherte Filmausschnitte. Sie zeigen echte Demonstrationen. Alle Quellen sind unten einzeln aufgeführt.
 
-Die letzte Bewertung derselben Trainingsart bestimmt die nächste Dauer. 1–4 erhöht die Basiszeit um zwei Sekunden, 5–7 hält sie konstant, 8–10 reduziert sie um drei Sekunden. Grenzen sind 15 bis 40 Sekunden und höchstens 20 plus Programmwoche. Am Bewegungstag entspricht jede Gehphase der sechsfachen Basiszeit. Zeiten in der Übersicht enthalten 60 Sekunden Pause pro Wechsel. Vor jeder Übung laufen drei zusätzliche Sekunden Vorbereitung. Erst danach beginnt die volle Übungszeit. Die anschließende Wartezeit ist offen. Die Bewertung beendet und speichert die Einheit, Abbruch verwirft sie.
+Die letzte Bewertung derselben Trainingsart bestimmt die nächste Dauer. 1–4 erhöht die Basiszeit um zwei Sekunden, 5–7 hält sie konstant, 8–10 reduziert sie um drei Sekunden. Grenzen sind 15 bis 40 Sekunden und höchstens 20 plus Programmwoche. Am Bewegungstag dauern die erste und letzte Station jeweils zwei Basiszeiten. Jeder Krafttag kombiniert vier Kraftstationen zwischen Aufwärmen und Abschluss. Ab Woche drei kommt nach mindestens vier Krafteinheiten eine zweite Runde hinzu, wenn beide letzten Kraftbewertungen höchstens 7 waren. Zeiten in der Übersicht enthalten 60 Sekunden Pause pro Wechsel. Vor jeder Übung laufen drei zusätzliche Sekunden Vorbereitung. Erst danach beginnt die volle Übungszeit. Die anschließende Wartezeit ist offen. Die Bewertung beendet und speichert die Einheit, Abbruch verwirft sie.
 
 ## Morgenmobilität und Vorschau
 
@@ -53,3 +53,19 @@ Alternativ CHROMIUM_PATH auf eine vorhandene Chromium-Datei setzen. Das Browserp
 | macOS WKWebView, flüchtiges Profil | Separater Kurztest mit Startblockade, Start, automatischer Pause im unsichtbaren Fenster, Fortsetzen, Pause und Ende bestanden |
 
 Uhr und Sprachschnittstellen im Chromium-Test sind simuliert. Kein Penetrationstest oder Nachweis der iPhone-Kompatibilität. Auf einem echten iPhone noch Installation und Flugmodus, Ansagen, Erlauben und Ablehnen der Spracherkennung, Mikrofonindikator bei jedem Wechsel, Sperrbildschirm, Kalenderimport und Alarmzustellung prüfen.
+## Filmquellen
+
+Stumme Ausschnitte aus den folgenden bei DVIDS als Public Domain gekennzeichneten Demonstrationen. Für die App wurden sie gekürzt, skaliert und teilweise zugeschnitten. Die Quellenangaben dienen der Zuordnung. Es besteht keine Verbindung der App zu den gezeigten Organisationen.
+
+- [Kniebeuge – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/517502/body-weight-squat)
+- [Liegestütz – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/590723/follow-me-fitness-normal-base-push-up)
+- [Ausfallschritte – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/551862/walking-lunge)
+- [Gesäßbrücke – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/757660/one-minute-glute-bridge-challenge)
+- [Unterarmstütz – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/825280/forearm-plank)
+- [Seitstütz – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/640254/side-plank)
+- [Fersen- und Zehenheben – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/551384/heel-toe-raises)
+- [Armkreisen – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/551356/arm-circles)
+- [Beckenkreisen – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/551844/trunk-circles)
+- [Rumpfdrehung – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/551848/trunk-twists)
+- [Knie zur Brust – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/551850/walking-knee-hug)
+- [Oberschenkelvorderseite dehnen – Originalfilm und Urheberangabe](https://www.dvidshub.net/video/551863/walking-quad-stretch)

@@ -37,3 +37,17 @@ test('Kalender, lokale Uhrzeit und Monatsende', () => {
   assert.match(file,/20260705T184500/);
   assert.equal(reviewDate(new Date(2025,7,31)).getDate(),28);
 });
+test('Krafttage enthalten vier Kraftstationen und steigern bei guter Verträglichkeit auf zwei Runden',()=>{
+  const experienced = {...data,logs:Array.from({length:4},()=>({strength:true,rating:6,level:20}))};
+  for (const day of [14,16,18]) {
+    const plan = schedule(experienced,date(day),true,false);
+    assert.equal(plan.rounds,2);
+    assert.equal(plan.items.length,10);
+    assert.deepEqual(plan.items.slice(1,5),plan.items.slice(5,9));
+    assert(plan.items.some(([move])=>move==='press'));
+    assert.equal(schedule(data,date(day),true,false).rounds,1);
+    assert.equal(schedule(experienced,date(day),false,false).strength,false);
+    assert.deepEqual(schedule(experienced,date(day),true,true).items,[]);
+  }
+});
+
