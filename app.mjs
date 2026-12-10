@@ -1,4 +1,4 @@
-import {moves, schedule, readData, score, calendar, reviewDate, dayNumber} from './plan.mjs';
+import {moves, morningMoves, programDate, schedule, readData, score, calendar, reviewDate, dayNumber} from './plan.mjs';
 import {playLoop, stopLoop} from './motion.mjs';
 
 const $ = id => document.getElementById(id);
@@ -9,6 +9,7 @@ const time = seconds => Math.floor(seconds/60) + ':' + String(seconds%60).padSta
 let data, raw, blocked = false;
 let phase = 'home', plan, index, remaining, deadline, paused = false;
 let recording, pending, micTimeout, reminder, promptTimer, generation = 0, calendarUrl;
+let morning = false;
 let lastDay, frame, lastTick;
 function message(id, text) { $(id).textContent = text; }
 function row(parent, name, value) {
@@ -90,6 +91,9 @@ function refresh() {
   $('start').disabled = !plan.items.length;
   message('reason', plan.items.length ? '' : pain ? 'Start gesperrt, weil Beschwerden angegeben sind. Heute nur schmerzfreie Alltagsbewegung.' :
     plan.title === 'Regeneration' ? 'Heute ist ein Ruhetag. Keine Trainingseinheit geplant.' : 'Programm beendet. Sieh dir deinen Fortschritt an.');
+  $('morningStart').disabled = pain;
+  message('morningInfo',pain ? 'Bei Beschwerden pausiert auch die Morgenroutine.' : '');
+  renderWeek();
   history();
   if (calendarUrl) URL.revokeObjectURL(calendarUrl);
   const ics = calendar(data.start,now);
@@ -122,9 +126,66 @@ if (!Recognition) {
 }
 
 const cues = {
-  walk: [0, 0.911], heel: [1.161, 0.825], roll: [2.235, 1.03], push: [3.516, 0.929],
-  rest: [4.695, 1.499], wait: [6.444, 3.717], remind: [10.411, 1.876],
-  rating: [12.537, 3.52], preview: [16.307, 2.839]
+  "walk": [
+    0,
+    0.8985
+  ],
+  "heel": [
+    1.1485,
+    0.8106
+  ],
+  "roll": [
+    2.209,
+    1.0212
+  ],
+  "push": [
+    3.4803,
+    0.9165
+  ],
+  "rest": [
+    4.6468,
+    1.4577
+  ],
+  "wait": [
+    6.3545,
+    3.6185
+  ],
+  "remind": [
+    10.2229,
+    1.9309
+  ],
+  "rating": [
+    12.4038,
+    3.5004
+  ],
+  "preview": [
+    16.1542,
+    2.9334
+  ],
+  "neck": [
+    19.3376,
+    1.0379
+  ],
+  "raise": [
+    20.6255,
+    1.1569
+  ],
+  "curl": [
+    22.0324,
+    1.1389
+  ],
+  "open": [
+    23.4213,
+    0.9722
+  ],
+  "bend": [
+    24.6435,
+    0.8862
+  ],
+  "squat": [
+    25.7797,
+    1.0872
+  ]
 };
 let context, decoded, source;
 function unlockVoice() {
@@ -142,6 +203,7 @@ $('preview').onclick = () => {
 };
 
 async function speak(cue, text, after) {
+  if (morning) return;
   const token = generation;
   let done = false;
   function complete() {
@@ -201,6 +263,7 @@ function stopMic(next) {
   try { recording.abort(); } catch { message('status','Mikrofon blockiert. Bitte neu laden.'); }
 }
 function listen() {
+  if (morning) return;
   if (document.hidden || recording || !$('voice').checked || !Recognition ||
       !['wait','rating'].includes(phase)) return;
   const token = generation;
@@ -283,6 +346,13 @@ function tick() {
   if (!remaining) {
     cancelAudio();
     if (phase === 'prepare') return timed('exercise');
+    if (morning) {
+      if (++index < plan.items.length) return timed('prepare');
+      home();
+      message('morningInfo','Morgenroutine abgeschlossen.');
+      $('morning').scrollIntoView();
+      return;
+    }
     if (phase === 'rest') return promptUser('wait');
     if (index === plan.items.length-1) return promptUser('rating');
     return timed('rest');
@@ -323,6 +393,7 @@ function advance() {
   transition(() => { index++; timed('prepare'); });
 }
 function home() {
+  morning = false;
   stopLoop($('figure'));
   cancelAnimationFrame(frame);
   phase = 'home';
@@ -342,19 +413,26 @@ function rate(rating) {
     if (saved) message('reason','Training gespeichert · ' + rating + '/10');
   });
 }
-$('start').onclick = () => {
+function begin(isMorning) {
   if (phase !== 'home') return;
   refresh();
+  if (isMorning && !$('pain').checked) {
+    morning = true;
+    plan = {items: morningMoves.map(move => [move,57])};
+  }
   if (!plan.items.length) return;
+  stopLoop($('demo'));
   cancelAudio();
-  if ($('sound').checked) unlockVoice();
+  if (!morning && $('sound').checked) unlockVoice();
   index = 0;
   $('home').hidden = true;
   $('session').hidden = false;
   timed('prepare');
   $('session').focus();
   window.scrollTo(0,0);
-};
+ }
+$('start').onclick = () => begin(false);
+$('morningStart').onclick = () => begin(true);
 $('next').onclick = advance;
 $('pause').onclick = pause;
 $('mic').onclick = listen;
@@ -378,7 +456,76 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => {
   if (phase === 'home' && lastDay !== dayNumber(new Date())) refresh();
 },30000);
+function demo(move) {
+  $('moveSelect').value = move;
+  message('demoHint',moves[move][1]);
+  playLoop($('demo'),move);
+}
+function exerciseButton(move, duration) {
+  const button = document.createElement('button');
+  button.textContent = moves[move][0] + ' · ' + time(duration) + ' ▷';
+  button.onclick = () => {
+    demo(move);
+    $('library').scrollIntoView();
+    $('moveSelect').focus({preventScroll:true});
+  };
+  return button;
+}
+function renderWeek() {
+  const week = Number($('previewWeek').value) || 1;
+  const panel = $('weekPlan');
+  panel.replaceChildren();
+  for (let day=0; day<7; day++) {
+    const date = programDate(data.start,(week-1)*7+day);
+    const preview = schedule(data,date,$('clear').checked,$('pain').checked);
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = date.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})
+      + ' · ' + preview.title;
+    details.append(summary);
+    const list = document.createElement('ol');
+    for (const [move,duration] of preview.items) {
+      const item = document.createElement('li');
+      item.append(exerciseButton(move,duration));
+      list.append(item);
+    }
+    details.append(list);
+    const info = document.createElement('p');
+    info.textContent = preview.seconds ? time(preview.seconds+3*preview.items.length) + ' Min. inklusive Vorlauf und Pausen.' : 'Keine reguläre Trainingseinheit.';
+    details.append(info);
+    panel.append(details);
+  }
+}
+for (const [id,[name]] of Object.entries(moves)) $('moveSelect').add(new Option(name,id));
+for (let week=1;week<=26;week++) $('previewWeek').add(new Option('Woche '+week,week));
+$('previewWeek').value = schedule(data,new Date(),false,false).week;
+$('previewWeek').onchange = renderWeek;
+$('moveSelect').onchange = () => demo($('moveSelect').value);
+for (const move of morningMoves) {
+  const item = document.createElement('li');
+  item.append(exerciseButton(move,57));
+  $('morningList').append(item);
+}
+message('demoHint',moves[$('moveSelect').value][1]);
+new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting && phase === 'home') demo($('moveSelect').value);
+  else stopLoop($('demo'));
+}).observe($('demo'));
+const morningURL = new URL('./',location.href);
+morningURL.hash = 'morgen';
+$('morningLink').href = morningURL.href;
+$('copyMorning').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(morningURL.href);
+    message('morningInfo','Startlink kopiert.');
+  } catch { message('morningInfo','Startlink lange drücken und kopieren.'); }
+};
+function morningRoute() {
+  if (location.hash === '#morgen' && phase === 'home') $('morning').scrollIntoView();
+}
+window.addEventListener('hashchange',morningRoute);
 refresh();
+requestAnimationFrame(morningRoute);
 message('offline','Offline-Installation ausstehend');
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready)

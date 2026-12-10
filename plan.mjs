@@ -1,9 +1,23 @@
 export const moves = {
+  neck: ['Kopf sanft drehen', 'Aufrecht stehen, Schultern locker lassen. Den Kopf langsam und nur so weit angenehm zu jeder Seite drehen.'],
+  raise: ['Arme seitlich heben', 'Arme locker seitlich bis höchstens Schulterhöhe heben und langsam senken.'],
+  curl: ['Ellenbogen beugen', 'Oberarme am Körper lassen. Unterarme langsam heben und wieder senken.'],
+  open: ['Brust öffnen', 'Arme vor der Brust halten, langsam seitlich öffnen und wieder nach vorn führen.'],
+  bend: ['Seitneigung', 'Hüftbreit stehen. Eine Hand am Oberschenkel abwärts führen und über die Mitte zur anderen Seite wechseln.'],
+  squat: ['Kleine Kniebeuge', 'Hüftbreit stehen. Beide Knie leicht beugen, Hüfte nach hinten führen und kontrolliert aufrichten. Fersen am Boden lassen.'],
   walk: ['Gehen am Platz', 'Aufrecht stehen, die Füße abwechselnd leicht anheben und leise absetzen. Arme locker mitschwingen.'],
   heel: ['Fersenheben', 'Füße hüftbreit, Hände zur Balance an die Wand. Beide Fersen langsam heben und kontrolliert senken.'],
   push: ['Wandliegestütz', 'Hände auf Schulterhöhe an die Wand. Körper gerade halten, Ellenbogen beugen und langsam zurückdrücken.'],
   roll: ['Schulterkreisen', 'Arme locker hängen lassen. Schultern langsam nach oben, hinten und unten kreisen lassen.']
 };
+
+export const morningMoves = ['roll','neck','open','bend','raise'];
+export function programDate(start,offset) {
+  const date = new Date(start);
+  date.setHours(12,0,0,0);
+  date.setDate(date.getDate()+offset);
+  return date;
+}
 
 export function dayNumber(date) {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
@@ -30,9 +44,12 @@ export function schedule(data, now, cleared, pain) {
   const last = data.logs.slice().reverse().find(log => log.strength === strength);
   const change = !last ? 0 : last.rating >= 8 ? -3 : last.rating <= 4 ? 2 : 0;
   const level = Math.max(15, Math.min(40, 20 + week, (last?.level || 20) + change));
+  const rotation = (Math.max(0,elapsed) + week - 1) % 6;
+  const lightMove = ['roll','raise','curl','open','bend','neck'][rotation];
+  const strengthMove = day === 3 ? 'squat' : 'push';
   const items = strength
-    ? [['walk', 90], ['push', level], ['heel', level], ['walk', 60]]
-    : [['walk', 6 * level], ['roll', level], ['walk', 6 * level]];
+    ? [['walk', 90], [strengthMove, level], ['heel', level], ['walk', 60]]
+    : [['walk', 6 * level], [lightMove, level], ['walk', 6 * level]];
   const seconds = items.reduce((sum, item) => sum + item[1], 60 * (items.length - 1));
   return {week, strength, level, items, seconds, title: strength ? 'Krafttraining' : 'Leichte Bewegung'};
 }

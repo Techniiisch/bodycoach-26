@@ -30,3 +30,10 @@ video {width:100%; max-height:32vh; object-fit:contain; background:#0b111b; bord
 #clock {font:800 clamp(60px,19vw,100px)/1 system-ui; font-variant-numeric:tabular-nums; letter-spacing:-.06em}
 #scores {display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
 [hidden] {display:none!important}
+select {font:inherit;color:inherit;background:#182638;border:1px solid #53667c;padding:9px;border-radius:8px;max-width:100%}
+#weekPlan details {margin:8px 0}
+#weekPlan button,#morningList button {font-size:15px;margin:0;padding:8px;background:#233247;color:#d9ecff}
+#morningList li,#weekPlan li {padding:5px 0}
+#demo {margin-top:14px}
+#morning,#library {scroll-margin-top:12px}
+
