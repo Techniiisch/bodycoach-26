@@ -8,9 +8,17 @@ In Safari öffnen, Teilen → Zum Home-Bildschirm wählen und die installierte A
 
 Der erste Aufruf startet 182 lokale Kalendertage. Montag, Mittwoch und Freitag sind Krafttage mit ausdrücklicher Freigabe, sonst leichte Bewegung. Dienstag und Samstag sind Bewegungstage. Donnerstag und Sonntag sind Ruhetage. Die Freigabe wird bei jedem Laden neu abgefragt. Bei Beschwerden entfällt die Einheit. Jede schmerzhafte Bewegung sofort abbrechen. Die App kann Schmerzen, Technik und medizinische Eignung nicht beurteilen.
 
-Die vier stummen H.264-Videos mit 30 Bildern pro Sekunde zeigen Gehen am Platz, Schulterkreisen, Wandliegestütz und Fersenheben. Die Schleifen wurden mit Bewegungsinterpolation aus KI-generierten Trainerposen erstellt. An Körperkonturen sind Interpolationsartefakte möglich. Für das Gehen wird die Gegenbewegung gespiegelt. Die beiden Kraftübungen nutzen eine stabile Wand. Bewegungshinweise orientieren sich an [NHS Strength exercises](https://www.nhs.uk/live-well/exercise/strength-exercises/). Eine fachliche Prüfung der Animationen und der Belastungsregel steht aus.
+Der Katalog enthält zehn stumme H.264-Videos mit 30 Bildern pro Sekunde. Alle Bewegungen lassen sich über „Alle Übungen“ und aus der 26-Wochen-Vorschau öffnen. Die Schleifen wurden mit Bewegungsinterpolation aus KI-generierten Trainerposen erstellt. An Körperkonturen sind Interpolationsartefakte möglich. Wandliegestütz und Fersenheben nutzen eine stabile Wand. Bewegungshinweise orientieren sich an [NHS Strength exercises](https://www.nhs.uk/live-well/exercise/strength-exercises/). Eine fachliche Prüfung der Animationen und der Belastungsregel steht aus.
 
 Die letzte Bewertung derselben Trainingsart bestimmt die nächste Dauer. 1–4 erhöht die Basiszeit um zwei Sekunden, 5–7 hält sie konstant, 8–10 reduziert sie um drei Sekunden. Grenzen sind 15 bis 40 Sekunden und höchstens 20 plus Programmwoche. Am Bewegungstag entspricht jede Gehphase der sechsfachen Basiszeit. Zeiten in der Übersicht enthalten 60 Sekunden Pause pro Wechsel. Vor jeder Übung laufen drei zusätzliche Sekunden Vorbereitung. Erst danach beginnt die volle Übungszeit. Die anschließende Wartezeit ist offen. Die Bewertung beendet und speichert die Einheit, Abbruch verwirft sie.
+
+## Morgenmobilität und Vorschau
+
+Die Morgenroutine ist täglich auch an regulären Ruhetagen verfügbar. Fünf Übungen mit je drei Sekunden Vorbereitung und 57 Sekunden Mobilität ergeben fünf Minuten. Der Modus läuft ohne Ton, Sprachsteuerung, Belastungsbewertung oder Eintrag in die reguläre Trainingsprogression. Bei angegebenen Beschwerden bleibt der Start gesperrt.
+
+Der Link mit dem Fragment #morgen öffnet den Morgenbereich. Auf dem iPhone eine persönliche Automation für den Fokus „Schlafen“ beim Deaktivieren anlegen. Den bereitgestellten Kurzbefehl ausführen oder die URL mit „URLs öffnen“ öffnen. Die Starttaste beginnt den Ablauf, sobald die Person bereit ist. Die Automation hat keine feste Uhrzeit.
+
+Die Vorschau verwendet die 182 lokalen Kalendertage ab Programmstart. Sie zeigt für jede der 26 Wochen den Plan aller sieben Tage mit der aktuellen Freigabe und dem aktuellen Belastungsstand.
 
 ## Safari und Datenschutz
 

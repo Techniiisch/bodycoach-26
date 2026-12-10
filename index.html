@@ -28,6 +28,28 @@
 <button id="start" disabled>Training starten →</button>
 <p>Nur schmerzfrei trainieren. Bei Schmerzen sofort abbrechen. Starke oder zunehmende Beschwerden ärztlich abklären.</p>
 </section>
+<section id="morning">
+<h2>Morgenmobilität</h2>
+<p>5 Minuten im Stehen · ohne Zubehör · stumm. Fünf Bewegungen mit je 3 Sekunden Vorbereitung und 57 Sekunden Bewegung.</p>
+<ol id="morningList"></ol>
+<button id="morningStart">Morgenroutine starten</button>
+<p id="morningInfo" role="status"></p>
+<details><summary>Mit dem Fokus „Schlafen“ öffnen</summary>
+<p>Auf dem iPhone in Kurzbefehle → Automation → + den Fokus „Schlafen“ wählen. „Beim Deaktivieren“ und „Sofort ausführen“ auswählen. Die Aktion „URLs öffnen“ mit diesem Link speichern.</p>
+<a href="#morgen" id="morningLink">Startlink zur Morgenroutine</a>
+<button id="copyMorning" class="secondary">Startlink kopieren</button>
+</details></section>
+<section>
+<h2>Trainingsvorschau</h2>
+<label>Programmwoche<select id="previewWeek"></select></label>
+<p>Voraussichtlicher Ablauf mit deinen aktuellen Einstellungen und Bewertungen. Spätere Bewertungen können die Dauer verändern.</p>
+<div id="weekPlan"></div>
+</section>
+<section id="library">
+<h2>Alle Übungen</h2>
+<label>Übung auswählen<select id="moveSelect"></select></label>
+<video id="demo" muted loop playsinline controls width="320" height="320" aria-label="Übungsvorschau"></video>
+<p id="demoHint"></p></section>
 <section>
 <h2>Sprache</h2>
 <label><input id="sound" type="checkbox" checked>Deutsche Ansagen</label>

@@ -99,7 +99,7 @@ try {
     const audio = new OfflineAudioContext(1,24000,24000);
     const buffer = await audio.decodeAudioData(await (await fetch('./trainer.mp3')).arrayBuffer());
     if (buffer.duration < 19.14) throw Error('Ansagen unvollständig');
-    for (const move of ['push','heel','roll','walk']) {
+    for (const move of ['push','heel','roll','walk','neck','raise','curl','open','bend','squat']) {
       const file = await (await fetch('./' + move + '.mp4')).blob();
       if (file.size < 10000) throw Error(move);
       const video = document.createElement('video');
@@ -135,6 +135,29 @@ try {
   await page.reload();
   assert.match(await value('error'),/nicht lesbar/);
   assert.equal(await page.evaluate(()=>localStorage.getItem('bodycoach-v1')),'{"logs":"<img src=x>"}');
+  await page.goto(url + '/#morgen');
+  assert.equal(await page.locator('#moveSelect option').count(),10);
+  assert.equal(await page.locator('#previewWeek option').count(),26);
+  for (let week=1;week<=26;week++) {
+    await page.selectOption('#previewWeek',String(week));
+    assert.equal(await page.locator('#weekPlan summary').count(),7);
+  }
+  await page.locator('#weekPlan details').first().locator('summary').click();
+  await page.locator('#weekPlan button').first().click();
+  assert.equal(await page.inputValue('#moveSelect'),'walk');
+  await click('voice');
+  const before = await page.evaluate(()=>window.prompts.length);
+  await click('morningStart');
+  for (let i=0;i<5;i++) {
+    assert.equal(await value('clock'),'0:03');
+    await jump(3000);
+    assert.equal(await value('clock'),'0:57');
+    assert(!await page.evaluate(()=>!!window.active));
+    await jump(57000);
+  }
+  assert.match(await value('morningInfo'),/abgeschlossen/);
+  assert.equal(await page.evaluate(()=>window.prompts.length),before);
+  assert(!await page.isVisible('#scores'));
   const real = await browser.newPage();
   real.on('pageerror',error=>errors.push(String(error)));
   await real.addInitScript(()=>{
@@ -148,7 +171,7 @@ try {
   await real.goto(url);
   await real.click('#preview');
   await real.waitForFunction(()=>window.clips.length === 1,null,{timeout:5000});
-  assert.equal(await real.evaluate(()=>window.clips[0][1]),16.307);
+  assert.equal(await real.evaluate(()=>window.clips[0][1]),16.1542);
   await real.close();
   assert.deepEqual(errors,[]);
   console.log('Touch, timers, voice, storage, offline and security checks passed');
